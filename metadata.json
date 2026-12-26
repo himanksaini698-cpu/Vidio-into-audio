@@ -1,0 +1,6 @@
+{
+  "name": "Extract",
+  "description": "Fast, private, monochrome video-to-audio converter with lossless M4A extraction, studio WAV export, trim controls, and built-in playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

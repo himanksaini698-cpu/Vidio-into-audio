@@ -1,0 +1,71 @@
+<resources>
+    <string name="app_name">Extract</string>
+    <string name="nav_convert">Convert</string>
+    <string name="nav_library">Library</string>
+
+    <string name="cd_brand_logo">Extract logo</string>
+    <string name="cd_toggle_theme">Switch theme contrast</string>
+    <string name="cd_video_thumbnail">Selected video preview frame</string>
+    <string name="cd_clear_video">Remove selected video</string>
+    <string name="cd_play_pause">Play or pause audio</string>
+    <string name="cd_share_audio">Share audio file</string>
+    <string name="cd_open_audio">Open audio in another app</string>
+    <string name="cd_delete_audio">Delete from library</string>
+    <string name="cd_clear_search">Clear search query</string>
+    <string name="cd_select_video">Select a video to convert</string>
+    <string name="cd_browse_files">Browse video files</string>
+
+    <string name="hero_title">Video to audio.</string>
+    <string name="hero_subtitle">Straight, fast, private extraction on your device.</string>
+    <string name="action_select_video">Select video</string>
+    <string name="action_browse_files">Browse files</string>
+    <string name="action_change_video">Change</string>
+    <string name="action_extract">Extract audio</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_share">Share</string>
+    <string name="action_open">Open</string>
+    <string name="action_convert_another">Convert another</string>
+    <string name="action_reset_trim">Full clip</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_go_convert">Select a video</string>
+
+    <string name="chip_on_device">On-device</string>
+    <string name="chip_formats">M4A · WAV</string>
+    <string name="chip_free">Free</string>
+
+    <string name="label_format">Format</string>
+    <string name="label_quality">Quality</string>
+    <string name="label_trim">Trim</string>
+    <string name="label_filename">File name</string>
+    <string name="label_source">Source</string>
+    <string name="label_output">Output</string>
+    <string name="label_saved_location">Saved to Music/Extract</string>
+    <string name="label_saved_app_location">Saved to device audio folder</string>
+    <string name="label_conversion_complete">Extraction complete</string>
+    <string name="label_pcm_spec">16-bit PCM uncompressed</string>
+    <string name="label_copy_hint">Lossless stream copy when supported</string>
+    <string name="label_search_placeholder">Search audio files</string>
+    <string name="label_library_title">Library</string>
+    <string name="label_library_empty_title">No audio extracted yet</string>
+    <string name="label_library_empty_subtitle">Your converted tracks appear here for quick playback and sharing.</string>
+    <string name="label_no_search_results">No matching files</string>
+    <string name="label_delete_title">Remove audio entry?</string>
+    <string name="label_delete_message">This removes the item from your library and deletes the saved audio file if accessible.</string>
+    <string name="label_keep">Keep</string>
+
+    <string name="stage_preparing">Inspecting video…</string>
+    <string name="stage_copying">Extracting audio stream…</string>
+    <string name="stage_decoding">Decoding audio frames…</string>
+    <string name="stage_encoding">Encoding audio…</string>
+    <string name="stage_finalizing">Saving file…</string>
+
+    <string name="error_no_audio_track">This video does not contain an audio track.</string>
+    <string name="error_open_video">Could not open the selected video.</string>
+    <string name="error_conversion_failed">Extraction failed. Please try a different format or video.</string>
+    <string name="error_file_missing">This audio file is no longer available on the device.</string>
+    <string name="error_no_share_app">No app available to open this audio file.</string>
+    <string name="error_dismiss">Dismiss</string>
+    <string name="share_chooser_title">Share audio</string>
+    <string name="open_chooser_title">Open audio with</string>
+    <string name="picker_loading">Reading video details…</string>
+</resources>
