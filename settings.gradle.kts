@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Extract"
+rootProject.name = "SILICON BG REMOVER"
 
 include(":app")

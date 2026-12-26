@@ -20,6 +20,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -37,88 +39,65 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoFixHigh
+import androidx.compose.material.icons.outlined.MovieFilter
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.ui.AppTab
-import com.example.ui.ConverterPhase
-import com.example.ui.ExtractViewModel
-import com.example.ui.components.ExtractBrandMark
-import com.example.ui.components.openAudioFile
-import com.example.ui.components.shareAudioFile
-import com.example.ui.screens.ConvertScreen
-import com.example.ui.screens.LibraryScreen
-import com.example.ui.theme.ExtractTheme
+import com.example.domain.StudioMode
+import com.example.ui.SiliconViewModel
+import com.example.ui.components.AmbientMeshBackground
+import com.example.ui.components.SiliconBgLogo
+import com.example.ui.components.shareMediaFile
+import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.ImageWorkspaceScreen
+import com.example.ui.screens.VideoWorkspaceScreen
+import com.example.ui.theme.BorderHairline
+import com.example.ui.theme.InkPrimary
+import com.example.ui.theme.InkSecondary
+import com.example.ui.theme.SiliconBgTheme
+import com.example.ui.theme.SiliconBlue
+import com.example.ui.theme.SiliconViolet
+import com.example.ui.theme.StatusError
+import com.example.ui.theme.StatusSuccess
+import com.example.ui.theme.SurfaceGlassWhite
 
 class MainActivity : ComponentActivity() {
 
-  private val viewModel: ExtractViewModel by viewModels()
+  private val viewModel: SiliconViewModel by viewModels()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
-    handleSharedVideoIntent(intent)
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+    )
+    handleIncomingShare(intent)
 
     setContent {
-      val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-      val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
-      val historyRecords by viewModel.historyRecords.collectAsStateWithLifecycle()
-
-      DisposableEffect(uiState.darkTheme) {
-        enableEdgeToEdge(
-          statusBarStyle = if (uiState.darkTheme) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-          } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-          },
-          navigationBarStyle = if (uiState.darkTheme) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-          } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-          },
-        )
-        onDispose {}
-      }
-
-      ExtractTheme(darkTheme = uiState.darkTheme) {
-        ExtractAppShell(
-          uiState = uiState,
-          playbackState = playbackState,
-          historyRecords = historyRecords,
-          viewModel = viewModel,
-        )
+      SiliconBgTheme {
+        SiliconBgApp(viewModel = viewModel)
       }
     }
   }
@@ -126,13 +105,12 @@ class MainActivity : ComponentActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    handleSharedVideoIntent(intent)
+    handleIncomingShare(intent)
   }
 
-  private fun handleSharedVideoIntent(intent: Intent?) {
+  private fun handleIncomingShare(intent: Intent?) {
     if (intent?.action != Intent.ACTION_SEND) return
-    val type = intent.type.orEmpty()
-    if (!type.startsWith("video/")) return
+    val mime = intent.type.orEmpty()
     val uri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
     } else {
@@ -140,409 +118,321 @@ class MainActivity : ComponentActivity() {
       intent.getParcelableExtra(Intent.EXTRA_STREAM)
     }
     if (uri != null) {
-      viewModel.onVideoSelected(uri)
+      when {
+        mime.startsWith("image/") -> viewModel.onImageSelected(uri)
+        mime.startsWith("video/") -> viewModel.onVideoSelected(uri)
+      }
       intent.action = null
     }
   }
 }
 
 @Composable
-private fun ExtractAppShell(
-  uiState: com.example.ui.ExtractUiState,
-  playbackState: com.example.media.PlaybackState,
-  historyRecords: List<com.example.data.ConversionRecord>,
-  viewModel: ExtractViewModel,
-) {
+private fun SiliconBgApp(viewModel: SiliconViewModel) {
   val context = LocalContext.current
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
 
-  // Zero-permission Android Photo Picker for videos
-  val photoPickerLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.PickVisualMedia(),
-  ) { uri ->
-    if (uri != null) viewModel.onVideoSelected(uri)
+  // Zero-permission Android Photo Pickers
+  val imagePicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.PickVisualMedia(),
+  ) { uri -> if (uri != null) viewModel.onImageSelected(uri) }
+
+  val imageDocPicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.OpenDocument(),
+  ) { uri -> if (uri != null) viewModel.onImageSelected(uri) }
+
+  val videoPicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.PickVisualMedia(),
+  ) { uri -> if (uri != null) viewModel.onVideoSelected(uri) }
+
+  val videoDocPicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.OpenDocument(),
+  ) { uri -> if (uri != null) viewModel.onVideoSelected(uri) }
+
+  val imageBgPicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.PickVisualMedia(),
+  ) { uri -> if (uri != null) viewModel.onImageBgPhotoSelected(uri) }
+
+  val videoBgPicker = rememberLauncherForActivityResult(
+    ActivityResultContracts.PickVisualMedia(),
+  ) { uri -> if (uri != null) viewModel.onVideoBgPhotoSelected(uri) }
+
+  BackHandler(enabled = uiState.studioMode != StudioMode.HOME) {
+    viewModel.navigateTo(StudioMode.HOME)
   }
 
-  // Document picker fallback for videos in folders/drives
-  val documentPickerLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.OpenDocument(),
-  ) { uri ->
-    if (uri != null) viewModel.onVideoSelected(uri)
-  }
-
-  // Back navigation between tabs / sub-states
-  BackHandler(enabled = uiState.currentTab == AppTab.LIBRARY) {
-    viewModel.selectTab(AppTab.CONVERT)
-  }
-  BackHandler(
-    enabled = uiState.currentTab == AppTab.CONVERT &&
-      (uiState.phase is ConverterPhase.Ready || uiState.phase is ConverterPhase.Complete),
-  ) {
-    viewModel.clearSelectedVideo()
-  }
-
-  // Display errors via sleek monochrome snackbar
   val errorRes = uiState.errorMessageRes
-  LaunchedEffect(errorRes) {
-    if (errorRes != null) {
-      snackbarHostState.showSnackbar(context.getString(errorRes))
-      viewModel.dismissError()
+  val successRes = uiState.successMessageRes
+  LaunchedEffect(errorRes, successRes) {
+    when {
+      errorRes != null -> {
+        snackbarHostState.showSnackbar(context.getString(errorRes))
+        viewModel.clearMessages()
+      }
+      successRes != null -> {
+        snackbarHostState.showSnackbar(context.getString(successRes))
+        viewModel.clearMessages()
+      }
     }
   }
 
+  val onPickImage = {
+    imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+  }
+  val onBrowseImage = {
+    imageDocPicker.launch(arrayOf("image/png", "image/jpeg", "image/webp"))
+  }
   val onPickVideo = {
-    photoPickerLauncher.launch(
-      PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly),
+    videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+  }
+  val onBrowseVideo = {
+    videoDocPicker.launch(arrayOf("video/mp4", "video/quicktime", "video/webm", "video/*"))
+  }
+  val onPickImageBg = {
+    imageBgPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+  }
+  val onPickVideoBg = {
+    videoBgPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+  }
+  val onShare: (Uri, String, String) -> Unit = { uri, mime, fileName ->
+    shareMediaFile(context, uri, mime, fileName, viewModel::showError)
+  }
+
+  AmbientMeshBackground {
+    BoxWithConstraints(
+      modifier = Modifier
+        .fillMaxSize()
+        .windowInsetsPadding(WindowInsets.statusBars)
+        .windowInsetsPadding(WindowInsets.navigationBars),
+    ) {
+      val showLeftSidebar = maxWidth >= 600.dp
+
+      Box(modifier = Modifier.fillMaxSize()) {
+        if (showLeftSidebar) {
+          Row(modifier = Modifier.fillMaxSize()) {
+            // Compact, minimal, elegant left sidebar — NO settings, NO ads, NO clutter
+            CompactLeftSidebar(
+              activeMode = uiState.studioMode,
+              onSelect = viewModel::navigateTo,
+            )
+
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+              StudioContent(
+                uiState = uiState,
+                onPickImage = onPickImage,
+                onBrowseImage = onBrowseImage,
+                onPickVideo = onPickVideo,
+                onBrowseVideo = onBrowseVideo,
+                onPickImageBg = onPickImageBg,
+                onPickVideoBg = onPickVideoBg,
+                onShare = onShare,
+                viewModel = viewModel,
+              )
+            }
+          }
+        } else {
+          // Mobile-first compact top-left SILICON BG header
+          Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .padding(horizontal = 18.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              SiliconBgLogo(
+                iconSize = 30.dp,
+                showText = true,
+                modifier = Modifier
+                  .clickable { viewModel.navigateTo(StudioMode.HOME) }
+                  .testTag("brand_logo_home"),
+              )
+            }
+
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+              StudioContent(
+                uiState = uiState,
+                onPickImage = onPickImage,
+                onBrowseImage = onBrowseImage,
+                onPickVideo = onPickVideo,
+                onBrowseVideo = onBrowseVideo,
+                onPickImageBg = onPickImageBg,
+                onPickVideoBg = onPickVideoBg,
+                onShare = onShare,
+                viewModel = viewModel,
+              )
+            }
+          }
+        }
+
+        // Glass snackbar host
+        SnackbarHost(
+          hostState = snackbarHostState,
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(16.dp),
+        ) { data ->
+          val isError = uiState.errorMessageRes != null
+          Snackbar(
+            snackbarData = data,
+            containerColor = if (isError) StatusError else InkPrimary,
+            contentColor = androidx.compose.ui.graphics.Color.White,
+            shape = RoundedCornerShape(14.dp),
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun CompactLeftSidebar(
+  activeMode: StudioMode,
+  onSelect: (StudioMode) -> Unit,
+) {
+  Column(
+    modifier = Modifier
+      .width(172.dp)
+      .fillMaxHeight()
+      .background(SurfaceGlassWhite)
+      .border(
+        width = 1.dp,
+        color = BorderHairline.copy(alpha = 0.7f),
+      )
+      .padding(horizontal = 14.dp, vertical = 18.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    // Top-left animated SILICON BG logo
+    SiliconBgLogo(
+      iconSize = 32.dp,
+      showText = true,
+      modifier = Modifier
+        .padding(start = 4.dp, bottom = 18.dp)
+        .clickable { onSelect(StudioMode.HOME) }
+        .testTag("sidebar_logo_home"),
+    )
+
+    SidebarNavItem(
+      label = stringResource(R.string.nav_home),
+      icon = Icons.Outlined.AutoAwesome,
+      selected = activeMode == StudioMode.HOME,
+      onClick = { onSelect(StudioMode.HOME) },
+      testTag = "sidebar_home",
+    )
+    SidebarNavItem(
+      label = stringResource(R.string.nav_image),
+      icon = Icons.Outlined.AutoFixHigh,
+      selected = activeMode == StudioMode.IMAGE,
+      onClick = { onSelect(StudioMode.IMAGE) },
+      testTag = "sidebar_image",
+    )
+    SidebarNavItem(
+      label = stringResource(R.string.nav_video),
+      icon = Icons.Outlined.MovieFilter,
+      selected = activeMode == StudioMode.VIDEO,
+      onClick = { onSelect(StudioMode.VIDEO) },
+      testTag = "sidebar_video",
+    )
+
+    Spacer(modifier = Modifier.weight(1f))
+  }
+}
+
+@Composable
+private fun SidebarNavItem(
+  label: String,
+  icon: ImageVector,
+  selected: Boolean,
+  onClick: () -> Unit,
+  testTag: String,
+) {
+  val bg = if (selected) {
+    Brush.linearGradient(listOf(SiliconBlue.copy(alpha = 0.14f), SiliconViolet.copy(alpha = 0.12f)))
+  } else {
+    Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent))
+  }
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .height(48.dp)
+      .clip(RoundedCornerShape(14.dp))
+      .background(bg)
+      .clickable(onClick = onClick)
+      .padding(horizontal = 12.dp)
+      .testTag(testTag),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = label,
+      tint = if (selected) SiliconBlue else InkSecondary,
+      modifier = Modifier.size(20.dp),
+    )
+    Spacer(modifier = Modifier.width(12.dp))
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelLarge.copy(
+        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+      ),
+      color = if (selected) InkPrimary else InkSecondary,
+      maxLines = 1,
     )
   }
-  val onBrowseFiles = {
-    documentPickerLauncher.launch(arrayOf("video/*"))
-  }
-
-  BoxWithConstraints(
-    modifier = Modifier
-      .fillMaxSize()
-      .background(MaterialTheme.colorScheme.background),
-  ) {
-    val useNavRail = maxWidth >= 840.dp
-
-    if (useNavRail) {
-      Row(
-        modifier = Modifier
-          .fillMaxSize()
-          .windowInsetsPadding(WindowInsets.statusBars)
-          .windowInsetsPadding(WindowInsets.navigationBars),
-      ) {
-        NavigationRail(
-          containerColor = MaterialTheme.colorScheme.background,
-          header = {
-            Column(
-              horizontalAlignment = Alignment.CenterHorizontally,
-              modifier = Modifier.padding(top = 12.dp, bottom = 16.dp),
-            ) {
-              ExtractBrandMark(modifier = Modifier.size(26.dp))
-            }
-          },
-        ) {
-          NavigationRailItem(
-            selected = uiState.currentTab == AppTab.CONVERT,
-            onClick = { viewModel.selectTab(AppTab.CONVERT) },
-            icon = {
-              Icon(
-                imageVector = if (uiState.currentTab == AppTab.CONVERT) {
-                  Icons.Filled.GraphicEq
-                } else {
-                  Icons.Outlined.GraphicEq
-                },
-                contentDescription = stringResource(R.string.nav_convert),
-              )
-            },
-            label = { Text(stringResource(R.string.nav_convert)) },
-            colors = NavigationRailItemDefaults.colors(
-              selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-              selectedTextColor = MaterialTheme.colorScheme.onBackground,
-              indicatorColor = MaterialTheme.colorScheme.primary,
-              unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-            modifier = Modifier.testTag("nav_convert_rail"),
-          )
-          Spacer(modifier = Modifier.height(8.dp))
-          NavigationRailItem(
-            selected = uiState.currentTab == AppTab.LIBRARY,
-            onClick = { viewModel.selectTab(AppTab.LIBRARY) },
-            icon = {
-              Icon(
-                imageVector = if (uiState.currentTab == AppTab.LIBRARY) {
-                  Icons.Filled.LibraryMusic
-                } else {
-                  Icons.Outlined.LibraryMusic
-                },
-                contentDescription = stringResource(R.string.nav_library),
-              )
-            },
-            label = { Text(stringResource(R.string.nav_library)) },
-            colors = NavigationRailItemDefaults.colors(
-              selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-              selectedTextColor = MaterialTheme.colorScheme.onBackground,
-              indicatorColor = MaterialTheme.colorScheme.primary,
-              unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-            modifier = Modifier.testTag("nav_library_rail"),
-          )
-          Spacer(modifier = Modifier.weight(1f))
-          IconButton(
-            onClick = viewModel::toggleTheme,
-            modifier = Modifier
-              .padding(bottom = 12.dp)
-              .testTag("theme_toggle_button"),
-          ) {
-            Icon(
-              imageVector = if (uiState.darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-              contentDescription = stringResource(R.string.cd_toggle_theme),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(20.dp),
-            )
-          }
-        }
-
-        VerticalDivider(
-          modifier = Modifier.fillMaxHeight(),
-          color = MaterialTheme.colorScheme.outlineVariant,
-        )
-
-        Scaffold(
-          modifier = Modifier.weight(1f),
-          containerColor = MaterialTheme.colorScheme.background,
-          snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState) { data ->
-              Snackbar(
-                snackbarData = data,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-              )
-            }
-          },
-          topBar = {
-            MinimalTopBar(
-              darkTheme = uiState.darkTheme,
-              showThemeToggle = false,
-              onToggleTheme = viewModel::toggleTheme,
-            )
-          },
-        ) { innerPadding ->
-          TabContent(
-            uiState = uiState,
-            playbackState = playbackState,
-            historyRecords = historyRecords,
-            viewModel = viewModel,
-            onPickVideo = onPickVideo,
-            onBrowseFiles = onBrowseFiles,
-            onShare = { uri, mime, name ->
-              shareAudioFile(context, uri, mime, name, viewModel::showTransientError)
-            },
-            onOpen = { uri, mime ->
-              openAudioFile(context, uri, mime, viewModel::showTransientError)
-            },
-            modifier = Modifier.padding(innerPadding),
-          )
-        }
-      }
-    } else {
-      Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        snackbarHost = {
-          SnackbarHost(hostState = snackbarHostState) { data ->
-            Snackbar(
-              snackbarData = data,
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
-            )
-          }
-        },
-        topBar = {
-          MinimalTopBar(
-            darkTheme = uiState.darkTheme,
-            showThemeToggle = true,
-            onToggleTheme = viewModel::toggleTheme,
-            modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars),
-          )
-        },
-        bottomBar = {
-          Column(modifier = Modifier.background(MaterialTheme.colorScheme.background)) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            NavigationBar(
-              containerColor = MaterialTheme.colorScheme.background,
-              tonalElevation = 0.dp,
-              windowInsets = WindowInsets.navigationBars,
-            ) {
-              NavigationBarItem(
-                selected = uiState.currentTab == AppTab.CONVERT,
-                onClick = { viewModel.selectTab(AppTab.CONVERT) },
-                icon = {
-                  Icon(
-                    imageVector = if (uiState.currentTab == AppTab.CONVERT) {
-                      Icons.Filled.GraphicEq
-                    } else {
-                      Icons.Outlined.GraphicEq
-                    },
-                    contentDescription = stringResource(R.string.nav_convert),
-                  )
-                },
-                label = {
-                  Text(
-                    text = stringResource(R.string.nav_convert),
-                    style = MaterialTheme.typography.labelSmall,
-                  )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                  selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                  selectedTextColor = MaterialTheme.colorScheme.onBackground,
-                  indicatorColor = MaterialTheme.colorScheme.primary,
-                  unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                  unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                modifier = Modifier.testTag("nav_convert_tab"),
-              )
-              NavigationBarItem(
-                selected = uiState.currentTab == AppTab.LIBRARY,
-                onClick = { viewModel.selectTab(AppTab.LIBRARY) },
-                icon = {
-                  Icon(
-                    imageVector = if (uiState.currentTab == AppTab.LIBRARY) {
-                      Icons.Filled.LibraryMusic
-                    } else {
-                      Icons.Outlined.LibraryMusic
-                    },
-                    contentDescription = stringResource(R.string.nav_library),
-                  )
-                },
-                label = {
-                  Text(
-                    text = stringResource(R.string.nav_library),
-                    style = MaterialTheme.typography.labelSmall,
-                  )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                  selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                  selectedTextColor = MaterialTheme.colorScheme.onBackground,
-                  indicatorColor = MaterialTheme.colorScheme.primary,
-                  unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                  unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                modifier = Modifier.testTag("nav_library_tab"),
-              )
-            }
-          }
-        },
-      ) { innerPadding ->
-        TabContent(
-          uiState = uiState,
-          playbackState = playbackState,
-          historyRecords = historyRecords,
-          viewModel = viewModel,
-          onPickVideo = onPickVideo,
-          onBrowseFiles = onBrowseFiles,
-          onShare = { uri, mime, name ->
-            shareAudioFile(context, uri, mime, name, viewModel::showTransientError)
-          },
-          onOpen = { uri, mime ->
-            openAudioFile(context, uri, mime, viewModel::showTransientError)
-          },
-          modifier = Modifier.padding(innerPadding),
-        )
-      }
-    }
-  }
 }
 
 @Composable
-private fun MinimalTopBar(
-  darkTheme: Boolean,
-  showThemeToggle: Boolean,
-  onToggleTheme: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Row(
-    modifier = modifier
-      .fillMaxWidth()
-      .height(56.dp)
-      .padding(horizontal = 20.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      ExtractBrandMark(modifier = Modifier.size(22.dp))
-      Spacer(modifier = Modifier.width(10.dp))
-      Text(
-        text = stringResource(R.string.app_name),
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onBackground,
-      )
-    }
-
-    if (showThemeToggle) {
-      IconButton(
-        onClick = onToggleTheme,
-        modifier = Modifier.testTag("theme_toggle_button"),
-      ) {
-        Icon(
-          imageVector = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-          contentDescription = stringResource(R.string.cd_toggle_theme),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(20.dp),
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun TabContent(
-  uiState: com.example.ui.ExtractUiState,
-  playbackState: com.example.media.PlaybackState,
-  historyRecords: List<com.example.data.ConversionRecord>,
-  viewModel: ExtractViewModel,
+private fun StudioContent(
+  uiState: com.example.ui.SiliconUiState,
+  onPickImage: () -> Unit,
+  onBrowseImage: () -> Unit,
   onPickVideo: () -> Unit,
-  onBrowseFiles: () -> Unit,
+  onBrowseVideo: () -> Unit,
+  onPickImageBg: () -> Unit,
+  onPickVideoBg: () -> Unit,
   onShare: (Uri, String, String) -> Unit,
-  onOpen: (Uri, String) -> Unit,
-  modifier: Modifier = Modifier,
+  viewModel: SiliconViewModel,
 ) {
-  Box(modifier = modifier.fillMaxSize()) {
-    AnimatedContent(
-      targetState = uiState.currentTab,
-      transitionSpec = {
-        fadeIn(tween(180)) togetherWith fadeOut(tween(120))
-      },
-      label = "tab_transition",
-    ) { tab ->
-      when (tab) {
-        AppTab.CONVERT -> ConvertScreen(
-          phase = uiState.phase,
-          playbackState = playbackState,
-          onPickVideo = onPickVideo,
-          onBrowseFiles = onBrowseFiles,
-          onClearVideo = viewModel::clearSelectedVideo,
-          onOutputNameChange = viewModel::updateOutputName,
-          onFormatChange = viewModel::updateFormat,
-          onQualityChange = viewModel::updateQuality,
-          onTrimRangeChange = viewModel::updateTrimRange,
-          onResetTrim = viewModel::resetTrim,
-          onStartConversion = viewModel::startConversion,
-          onCancelConversion = viewModel::cancelConversion,
-          onTogglePlay = viewModel::togglePlayback,
-          onSeek = viewModel::seekTo,
-          onShareResult = onShare,
-          onOpenResult = onOpen,
-        )
+  AnimatedContent(
+    targetState = uiState.studioMode,
+    transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
+    label = "studio_mode",
+  ) { mode ->
+    when (mode) {
+      StudioMode.HOME -> HomeScreen(
+        onSelectImage = onPickImage,
+        onBrowseImage = onBrowseImage,
+        onSelectVideo = onPickVideo,
+        onBrowseVideo = onBrowseVideo,
+      )
 
-        AppTab.LIBRARY -> LibraryScreen(
-          records = historyRecords,
-          searchQuery = uiState.searchQuery,
-          expandedRecordId = uiState.expandedRecordId,
-          pendingDeleteRecord = uiState.pendingDeleteRecord,
-          playbackState = playbackState,
-          onSearchQueryChange = viewModel::updateSearchQuery,
-          onToggleExpand = viewModel::toggleExpandedRecord,
-          onTogglePlay = viewModel::togglePlayback,
-          onSeek = viewModel::seekTo,
-          onShare = onShare,
-          onOpen = onOpen,
-          onRequestDelete = viewModel::requestDeleteRecord,
-          onConfirmDelete = viewModel::confirmDeleteRecord,
-          onCancelDelete = viewModel::cancelDeleteRecord,
-          onGoConvert = {
-            viewModel.selectTab(AppTab.CONVERT)
-            if (uiState.phase is ConverterPhase.Idle) {
-              onPickVideo()
-            }
-          },
-        )
-      }
+      StudioMode.IMAGE -> ImageWorkspaceScreen(
+        phase = uiState.imagePhase,
+        onPickImage = onPickImage,
+        onPickBgImage = onPickImageBg,
+        onToggleCompare = viewModel::toggleCompareMode,
+        onSplitChange = viewModel::updateSplitFraction,
+        onSelectBgMode = viewModel::selectImageBgMode,
+        onSelectBgColor = viewModel::selectImageBgColor,
+        onEdgeFeatherChange = viewModel::updateEdgeFeather,
+        onExport = viewModel::exportCurrentImage,
+        onShare = onShare,
+        onReset = viewModel::resetImageWorkspace,
+        onBackHome = { viewModel.navigateTo(StudioMode.HOME) },
+      )
+
+      StudioMode.VIDEO -> VideoWorkspaceScreen(
+        phase = uiState.videoPhase,
+        onPickVideo = onPickVideo,
+        onPickBgImage = onPickVideoBg,
+        onSelectQuality = viewModel::selectVideoQuality,
+        onSelectBgColor = viewModel::selectVideoBgColor,
+        onStartProcessing = viewModel::startVideoProcessing,
+        onCancelProcessing = viewModel::cancelVideoProcessing,
+        onShare = onShare,
+        onReset = viewModel::resetVideoWorkspace,
+        onBackHome = { viewModel.navigateTo(StudioMode.HOME) },
+      )
     }
   }
 }

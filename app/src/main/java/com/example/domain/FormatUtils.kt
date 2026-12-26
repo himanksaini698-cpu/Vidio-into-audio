@@ -32,7 +32,7 @@ object FormatUtils {
   fun stripExtension(fileName: String): String {
     val dotIndex = fileName.lastIndexOf('.')
     val stripped = if (dotIndex > 0) fileName.substring(0, dotIndex) else fileName
-    return stripped.trim().ifEmpty { "extracted_audio" }
+    return stripped.trim().ifEmpty { "silicon_bg" }
   }
 
   fun sanitizeFileName(raw: String): String {
@@ -42,39 +42,6 @@ object FormatUtils {
       .replace(Regex("\\s+"), " ")
       .trim('.', ' ')
       .take(80)
-    return cleaned.ifEmpty { "extracted_audio" }
-  }
-
-  fun formatSampleRate(hz: Int): String {
-    if (hz <= 0) return ""
-    val khz = hz / 1000.0
-    return if (hz % 1000 == 0) {
-      String.format(Locale.US, "%.0f kHz", khz)
-    } else {
-      String.format(Locale.US, "%.1f kHz", khz)
-    }
-  }
-
-  fun estimateOutputSizeBytes(
-    durationMs: Long,
-    format: AudioFormat,
-    quality: AudioQuality,
-    sourceAudioBitrateKbps: Int,
-    sampleRate: Int,
-    channels: Int,
-  ): Long {
-    val seconds = (durationMs.coerceAtLeast(0L) / 1000.0)
-    if (seconds <= 0.0) return 0L
-    return when (format) {
-      AudioFormat.WAV -> {
-        val sr = if (sampleRate > 0) sampleRate else 44100
-        val ch = if (channels > 0) channels else 2
-        (seconds * sr * ch * 2.0).toLong() + 44L
-      }
-      AudioFormat.M4A -> {
-        val kbps = quality.bitrateKbps ?: sourceAudioBitrateKbps.takeIf { it > 0 } ?: 128
-        ((seconds * kbps * 1000.0) / 8.0).toLong()
-      }
-    }
+    return cleaned.ifEmpty { "silicon_bg" }
   }
 }

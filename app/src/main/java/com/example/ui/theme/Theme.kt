@@ -3,89 +3,56 @@ package com.example.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val MonochromeDarkColorScheme = darkColorScheme(
-  primary = PureWhite,
-  onPrimary = PureBlack,
-  primaryContainer = SlateContainerHigh,
-  onPrimaryContainer = PureWhite,
-  secondary = FogSecondary,
-  onSecondary = PureBlack,
-  secondaryContainer = GraphiteContainer,
-  onSecondaryContainer = PureWhite,
-  tertiary = SilverMuted,
-  onTertiary = PureBlack,
-  background = ObsidianBg,
-  onBackground = PureWhite,
-  surface = ObsidianBg,
-  onSurface = PureWhite,
-  surfaceVariant = CarbonSurface,
-  onSurfaceVariant = SilverMuted,
-  surfaceContainerLowest = PureBlack,
-  surfaceContainerLow = CarbonSurface,
-  surfaceContainer = GraphiteContainer,
-  surfaceContainerHigh = SlateContainerHigh,
-  surfaceContainerHighest = CharcoalOutline,
-  outline = CharcoalOutline,
-  outlineVariant = AshOutlineSubtle,
-  error = PureWhite,
-  onError = PureBlack,
-  errorContainer = SlateContainerHigh,
-  onErrorContainer = PureWhite,
+private val SiliconLightColorScheme = lightColorScheme(
+  primary = SiliconBlue,
+  onPrimary = SurfaceGlassSolid,
+  primaryContainer = Color(0xFFE6F0FF),
+  onPrimaryContainer = Color(0xFF0B3C91),
+  secondary = SiliconViolet,
+  onSecondary = SurfaceGlassSolid,
+  secondaryContainer = Color(0xFFF0EBFF),
+  onSecondaryContainer = Color(0xFF3E1899),
+  tertiary = SiliconCyan,
+  onTertiary = SurfaceGlassSolid,
+  tertiaryContainer = Color(0xFFE2F9FD),
+  onTertiaryContainer = Color(0xFF005568),
+  background = CanvasLight,
+  onBackground = InkPrimary,
+  surface = CanvasLight,
+  onSurface = InkPrimary,
+  surfaceVariant = SurfaceContainerSoft,
+  onSurfaceVariant = InkSecondary,
+  surfaceContainerLowest = SurfaceGlassSolid,
+  surfaceContainerLow = SurfaceGlassWhite,
+  surfaceContainer = SurfaceContainerSoft,
+  surfaceContainerHigh = SurfaceContainerMid,
+  surfaceContainerHighest = BorderHairline,
+  outline = BorderStrong,
+  outlineVariant = BorderHairline,
+  error = StatusError,
+  onError = SurfaceGlassSolid,
+  errorContainer = StatusErrorBg,
+  onErrorContainer = StatusError,
 )
 
-private val MonochromeLightColorScheme = lightColorScheme(
-  primary = InkBlack,
-  onPrimary = CrispWhite,
-  primaryContainer = MistContainer,
-  onPrimaryContainer = InkBlack,
-  secondary = InkSecondary,
-  onSecondary = CrispWhite,
-  secondaryContainer = ChalkSurface,
-  onSecondaryContainer = InkBlack,
-  tertiary = ZincMuted,
-  onTertiary = CrispWhite,
-  background = PaperBg,
-  onBackground = InkBlack,
-  surface = PaperBg,
-  onSurface = InkBlack,
-  surfaceVariant = ChalkSurface,
-  onSurfaceVariant = ZincMuted,
-  surfaceContainerLowest = CrispWhite,
-  surfaceContainerLow = ChalkSurface,
-  surfaceContainer = MistContainer,
-  surfaceContainerHigh = StoneContainerHigh,
-  surfaceContainerHighest = HairlineLightStrong,
-  outline = HairlineLightStrong,
-  outlineVariant = HairlineLight,
-  error = InkBlack,
-  onError = CrispWhite,
-  errorContainer = MistContainer,
-  onErrorContainer = InkBlack,
-)
-
-private val ExtractShapes = Shapes(
-  small = RoundedCornerShape(8.dp),
-  medium = RoundedCornerShape(14.dp),
-  large = RoundedCornerShape(22.dp),
-  extraLarge = RoundedCornerShape(28.dp),
+private val SiliconShapes = Shapes(
+  small = RoundedCornerShape(10.dp),
+  medium = RoundedCornerShape(16.dp),
+  large = RoundedCornerShape(24.dp),
+  extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
-fun ExtractTheme(
-  darkTheme: Boolean = true,
-  content: @Composable () -> Unit,
-) {
-  val colorScheme = if (darkTheme) MonochromeDarkColorScheme else MonochromeLightColorScheme
-
+fun SiliconBgTheme(content: @Composable () -> Unit) {
   MaterialTheme(
-    colorScheme = colorScheme,
-    typography = ExtractTypography,
-    shapes = ExtractShapes,
+    colorScheme = SiliconLightColorScheme,
+    typography = SiliconTypography,
+    shapes = SiliconShapes,
     content = content,
   )
 }

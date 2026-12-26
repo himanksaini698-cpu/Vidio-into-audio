@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-files-path name="extracted_audio" path="Music/" />
-    <cache-path name="cache_audio" path="." />
+    <external-files-path name="silicon_images" path="Pictures/" />
+    <external-files-path name="silicon_videos" path="Movies/" />
+    <cache-path name="cache_media" path="." />
 </paths>

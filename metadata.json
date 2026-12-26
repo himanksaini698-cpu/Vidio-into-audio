@@ -1,6 +1,6 @@
 {
-  "name": "Extract",
-  "description": "Fast, private, monochrome video-to-audio converter with lossless M4A extraction, studio WAV export, trim controls, and built-in playback.",
+  "name": "SILICON BG REMOVER",
+  "description": "AI-powered background remover for images and videos using on-device ML Kit segmentation with transparent PNG export, solid/image background replacement, comparison slider, and frame-by-frame video export with audio preservation.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
